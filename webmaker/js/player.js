@@ -381,7 +381,22 @@
   function assetUrl(p) {
     if (!p) return "";
     var k = String(p).replace(/\\/g, "/");
+    // 引擎在 Pyodide 里的项目根是 /game，resolve() 会把剧本里的相对路径
+    // 拼成绝对路径（/game/music/bgm.wav）。素材表用的键是相对路径，
+    // 所以这里把根前缀剥掉，两边才对得上。
+    if (k.charAt(0) === "/") {
+      var m = k.match(/^\/game\/(.*)$/);
+      if (m) k = m[1];
+      else k = k.replace(/^\/+/, "");
+    }
     if (ASSETS && ASSETS[k]) return ASSETS[k];
+    // 再试一次「结尾匹配」：素材表里可能带了一层目录壳（潮汐信号/bg/x.png）
+    var tail = k.slice(k.lastIndexOf("/") + 1);
+    if (tail && ASSETS) {
+      for (var key in ASSETS) {
+        if (key.slice(key.lastIndexOf("/") + 1) === tail) return ASSETS[key];
+      }
+    }
     return "assets/" + k;
   }
 

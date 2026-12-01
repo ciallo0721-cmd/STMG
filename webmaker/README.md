@@ -44,7 +44,7 @@ python -m http.server 8000
 |---|---|---|
 | 顶栏 | `#topbar` | 菜单栏（文件 / 编辑 / 游戏对象 / 窗口 / 帮助）+ 工具栏 + 播放控件 + 平台切换 |
 | Hierarchy | `#hierarchy-panel` | 上半 `#hier-labels` 是剧本标签树，下半 `#tree` 是资源树（脚本 / 图片 / 音频 / 其它 分组） |
-| Scene | `#scene-panel` | 舞台预览（iframe），右下角有 Unity 风格 Gizmo 角标 |
+| Scene | `#scene-panel` | 舞台预览（iframe），右下角有 Unity 风格 Gizmo 角标；点 `Game` 标签开独立大窗 |
 | Code | `#code-panel` | 脚本编辑器 + 标签页 + 查找替换 |
 | Inspector | `#inspector-panel` | 上半 `#inspector-body` 显示选中标签的属性，下半 `#issues` 是问题面板 |
 | Timeline | `#timeline-panel` | `#tl-names` 轨名 + `#tl-tracks` 片段 + `#tl-playhead` 播放头 |
@@ -58,6 +58,9 @@ python -m http.server 8000
 - **拖面板之间的竖条 / 横条** → 调 Hierarchy 宽度、Inspector 宽度、Scene 与 Code 的高度比例。
 - **窗口菜单** → 单独显隐某个面板，或者「重置布局」恢复默认。
 - **‖ 暂停** → 只是把预览画面遮住，**引擎照跑**，再点一下恢复。
+- **点 Scene 面板的 `Game` 标签** → 打开**游戏独立大窗口**（几乎铺满整屏，字看得清）。
+  大窗里把同一个 iframe 搬过去，引擎不重启、进度不丢；关掉（点 `关闭 ×` 或按 `Esc`）
+  自动搬回 Scene 小窗。工具条上还有 `适应窗口 / 原始尺寸` 切换和浏览器原生 `全屏`。
 
 ### 快捷键
 

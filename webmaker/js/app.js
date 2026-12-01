@@ -536,6 +536,25 @@
       var f = files[p];
       if (f && f.blob) assets[p] = URL.createObjectURL(f.blob);
     });
+    // 兜底：剧本里写的是 bg/x.png，但导入时多带了一层目录壳（潮汐信号/bg/x.png）。
+    // 这时按「结尾能对上」再找一遍，命中就把这个路径也登记进素材表。
+    Object.keys(files).forEach(function (p) {
+      var f = files[p];
+      if (!f || !f.blob || assets[p]) return;
+      var tail = p.slice(p.lastIndexOf("/") + 1);
+      var dir = p.slice(0, p.lastIndexOf("/") + 1);
+      if (!dir) return;
+      var want = tail;
+      var wantDir = dir.slice(dir.lastIndexOf("/", dir.length - 2) + 1);
+      var hit = null;
+      for (var k in assets) {
+        if (k.slice(k.lastIndexOf("/") + 1) !== want) continue;
+        var kdir = k.slice(0, k.lastIndexOf("/") + 1);
+        var ktail = kdir.slice(kdir.lastIndexOf("/", kdir.length - 2) + 1);
+        if (ktail === wantDir) { hit = k; break; }
+      }
+      if (hit) assets[p] = assets[hit];
+    });
 
     return {
       title: title,
@@ -686,6 +705,7 @@
     state.running = false;
     $("btn-stop").disabled = true;
     if (!silent) {
+      if (gwOpen) gameWindowClose();           // 大窗开着的话先把 iframe 搬回去
       postToPreview({ type: "stop" });
       $("preview-status").textContent = "已停止";
       toast("预览已停止");
@@ -697,7 +717,60 @@
     });
   }
 
+  /* ==================== 游戏独立大窗口 ==================== */
+  /* 把 #preview 这个 iframe 节点整个搬进大窗口（不是新建 iframe），
+     因此父窗口里的 Pyodide 引擎、存档、当前进度全部延续，关掉再搬回原位。 */
+  var gwHome = null;        // iframe 原来的父节点
+  var gwNext = null;        // 原来的下一个兄弟，用于精确放回
+  var gwOpen = false;
+
+  function gameWindowOpen() {
+    var win = $("game-window");
+    if (gwOpen) { gameWindowClose(); return; }
+    var wrap = $("preview-frame-wrap");
+    if (!wrap.classList.contains("on") || !$("preview").srcdoc) {
+      toast("先点顶栏「运行」开始预览，再打开大窗口", true);
+      return;
+    }
+    var ifr = $("preview");
+    gwHome = ifr.parentNode;
+    gwNext = ifr.nextSibling;
+    $("gw-stage").appendChild(ifr);          // 搬节点，不重建
+    ifr.classList.remove("gw-original");
+    $("gw-empty").classList.add("hide");
+    $("gw-sub").textContent = state.proj && state.proj.name ? state.proj.name : "游戏中";
+    $("gw-status").textContent = "运行中 · " + (state.events || 0) + " 条事件";
+    win.classList.add("on");
+    win.setAttribute("aria-hidden", "false");
+    document.body.classList.add("game-window-on");
+    $("tab-game").classList.add("active");
+    gwOpen = true;
+    // iframe 尺寸变了，通知里面的播放器重新居中舞台
+    setTimeout(function () {
+      try { if (ifr.contentWindow) ifr.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
+    }, 40);
+  }
+
+  function gameWindowClose() {
+    if (!gwOpen) return;
+    var ifr = $("preview");
+    if (gwHome) {
+      gwHome.insertBefore(ifr, gwNext);       // 放回原位
+    } else {
+      $("preview-frame-wrap").appendChild(ifr);
+    }
+    ifr.classList.remove("gw-original");
+    $("game-window").classList.remove("on");
+    $("game-window").setAttribute("aria-hidden", "true");
+    document.body.classList.remove("game-window-on");
+    $("gw-empty").classList.remove("hide");
+    $("tab-game").classList.remove("active");
+    gwOpen = false;
+    setTimeout(fitPreview, 40);               // 恢复小窗缩放
+  }
+
   function fitPreview() {
+    if (gwOpen) return;                       // 大窗模式下由大窗自己管尺寸
     var ifr = $("preview");
     var wrap = $("preview-frame-wrap");
     var mode = $("preview-size").value;
@@ -797,20 +870,91 @@
       var name = file.name.replace(/\.zip$/i, "");
       var proj = FS.projectFromEntries(entries, name);
       setProject(proj);
+      var moved = relocateAssets();
       await saveNow();
-      toast("已导入 " + Object.keys(proj.files).length + " 个文件");
+      toast("已导入 " + Object.keys(proj.files).length + " 个文件"
+        + (moved ? "，按剧本引用归位 " + moved + " 个素材" : ""));
     } catch (e) {
       toast("导入失败：" + e.message, true);
     }
   }
 
+  /* 拖进来的文件夹往往自带一层壳（潮汐信号/bg/x.png），
+     而剧本里写的是 bg/x.png —— 对不上就是「背景缺失」。
+     所以先算出所有路径的公共前缀并剥掉，路径就和剧本一致了。 */
+  function commonRoot(paths) {
+    if (!paths.length) return "";
+    var split = paths.map(function (p) { return p.split("/"); });
+    // 公共前缀至少要有 2 段，且这段必须所有文件都有
+    var root = [];
+    for (var i = 0; i < split[0].length - 1; i++) {
+      var seg = split[0][i];
+      var same = split.every(function (parts) { return parts[i] === seg; });
+      if (!same) break;
+      root.push(seg);
+    }
+    return root.length ? root.join("/") + "/" : "";
+  }
+
+  /* 扫出剧本里引用的素材路径（跟 stmg/webtools.py 的 scan_refs 同一套正则）。
+     用途：导入后按引用把素材归位到正确目录。 */
+  function scriptAssetRefs(scriptText) {
+    var out = [];
+    var re = /(?:^|[^A-Za-z0-9_])(?:S|stmg|STM|R)\.(cg|bg|background|character|sprite|picture|play|sound|voice|AVG-button)\s*\(\s*(["'])([^"']+)\2/g;
+    var m;
+    while ((m = re.exec(scriptText || ""))) {
+      var p = m[3].replace(/\\/g, "/");
+      if (!p) continue;
+      if (!/\.(png|jpg|jpeg|webp|bmp|gif|avif|ogg|mp3|wav|opus|m4a|flac|aac)$/i.test(p)) continue;
+      out.push(p.replace(/^\.?\//, ""));
+    }
+    return out;
+  }
+
+  /* 导入后归位：素材表里只有 "x.png"，但剧本要的是 "bg/x.png" 时，
+     补一条 "bg/x.png" -> 同一个文件。文件名一样但目录对不上就搬。 */
+  function relocateAssets() {
+    var scriptText = (state.proj.files["script.stm"] || {}).text || "";
+    var refs = scriptAssetRefs(scriptText);
+    if (!refs.length) return 0;
+    var keys = Object.keys(state.proj.files);
+    var moved = 0;
+    refs.forEach(function (want) {
+      if (state.proj.files[want]) return;      // 已经在正确位置
+      var tail = want.slice(want.lastIndexOf("/") + 1);
+      // 找一个文件名相同的现有素材
+      var hit = null;
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (k === want) continue;
+        if (k.slice(k.lastIndexOf("/") + 1) !== tail) continue;
+        hit = k; break;
+      }
+      if (!hit) return;
+      state.proj.files[want] = state.proj.files[hit];
+      moved++;
+    });
+    if (moved) renderTree();
+    return moved;
+  }
+
   async function addFiles(items) {
     if (!state.proj) return;
+    // 先把所有路径归一（去掉开头的 ./ 和 \）
+    var norm = items.map(function (it) {
+      return {
+        path: String(it.path || "").replace(/\\/g, "/").replace(/^\.?\//, ""),
+        file: it.file
+      };
+    }).filter(function (it) { return it.path && it.file; });
+    if (!norm.length) return;
+
+    var root = commonRoot(norm.map(function (it) { return it.path; }));
     var n = 0;
-    for (var i = 0; i < items.length; i++) {
-      var rel = String(items[i].path || "").replace(/\\/g, "/").replace(/^\.?\//, "");
-      var f = items[i].file;
-      if (!rel || !f) continue;
+    for (var i = 0; i < norm.length; i++) {
+      var rel = root ? norm[i].path.slice(root.length) : norm[i].path;
+      var f = norm[i].file;
+      if (!rel) continue;
       if (/\.(stm|py|txt|md|json|css|js|bat)$/i.test(rel)) {
         state.proj.files[rel] = { type: "text", text: await readText(f) };
       } else {
@@ -821,11 +965,13 @@
       }
       n++;
     }
+    var moved = relocateAssets();
     renderTree();
     updateAssetStats();
     markDirty();
     scheduleCheck();
-    toast("加入 " + n + " 个文件");
+    toast("加入 " + n + " 个文件" + (root ? "（已剥掉外壳目录 " + root.replace(/\/$/, "") + "）" : "")
+      + (moved ? "，按剧本引用归位 " + moved + " 个素材" : ""));
   }
 
   function readText(file) {
@@ -1365,6 +1511,35 @@
     $("preview-size").onchange = fitPreview;
     window.addEventListener("resize", function () {
       if ($("preview-frame-wrap").classList.contains("on")) fitPreview();
+    });
+
+    /* 游戏独立大窗口 */
+    $("tab-game").onclick = gameWindowOpen;
+    $("gw-close").onclick = gameWindowClose;
+    $("gw-size").onclick = function () {
+      var ifr = $("preview");
+      var original = ifr.classList.toggle("gw-original");
+      $("gw-size").textContent = original ? "适应窗口" : "原始尺寸";
+      try { if (ifr.contentWindow) ifr.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {}
+    };
+    $("gw-native").onclick = function () {
+      var win = $("game-window");
+      if (!document.fullscreenElement) {
+        if (win.requestFullscreen) {
+          win.requestFullscreen().catch(function () { toast("浏览器拒绝了全屏请求", true); });
+        } else {
+          toast("这个浏览器不支持原生全屏", true);
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    };
+    document.addEventListener("keydown", function (e) {
+      if (!gwOpen) return;
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        gameWindowClose();
+      }
     });
 
     $("file-input").onchange = function (e) {

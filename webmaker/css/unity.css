@@ -499,3 +499,64 @@ body.theater-on #hsplit-center{display:none}
   #preview-pane{display:flex}
   #main{grid-template-columns:0 0 minmax(0,1fr) 4px 0}
 }
+
+/* ==========================================================================
+   游戏独立大窗口 —— 点 Scene 面板的 Game 标签打开。
+   注意：这里只做「大窗的壳」，里面的 #preview iframe 是从 Scene 面板
+   整个搬过来的同一个节点（不是重建），所以引擎实例、进度、存档都不丢。
+   ========================================================================== */
+.game-window{
+  position:fixed;inset:0;z-index:200;display:none;
+  flex-direction:column;background:var(--u-bg-deep,#1b1b1b);
+}
+.game-window.on{display:flex}
+body.game-window-on{overflow:hidden}
+
+.gw-bar{
+  height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;background:var(--u-bg-2,#333);border-bottom:1px solid var(--u-line,#1e1e1e);
+  color:var(--u-ink-2,#ccc);user-select:none;
+}
+.gw-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.gw-dot{width:8px;height:8px;border-radius:50%;background:var(--u-accent,#2b7cd3)}
+.gw-sub{font-size:11px;color:var(--u-ink-3,#888);font-weight:400}
+.gw-tools{display:flex;gap:6px}
+.gw-tools .mini{
+  height:24px;min-width:56px;padding:0 9px;border-radius:4px;cursor:pointer;
+  background:var(--u-bg-3,#3e3e3e);border:1px solid var(--u-line-2,#4a4a4a);
+  color:var(--u-ink-2,#ccc);font-size:11.5px;
+}
+.gw-tools .mini:hover{background:var(--u-bg-4,#4a4a4a);color:#fff}
+.gw-tools .mini.danger:hover{background:#7a2b2b;border-color:#a33;color:#fff}
+
+.gw-stage{
+  flex:1;min-height:0;position:relative;overflow:hidden;
+  display:grid;place-items:center;background:#05070c;
+}
+/* iframe 搬进来后铺满舞台（播放器内部的 fit() 会把 1280×720 舞台等比居中） */
+.gw-stage > #preview{
+  width:100%;height:100%;border:0;background:#05070c;display:block;transform:none;
+}
+.gw-stage > #preview.gw-original{
+  width:1280px;height:720px;transform-origin:center center;
+}
+.gw-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;color:var(--u-ink-3,#888);text-align:center;padding:28px;
+}
+.gw-empty.hide{display:none}
+.gwe-icon{
+  width:70px;height:70px;border-radius:50%;display:grid;place-items:center;
+  background:#20242e;border:1px solid var(--u-line-2,#4a4a4a);margin-bottom:8px;
+}
+.gwe-icon svg{width:34px;height:34px;fill:#4c5468}
+.gw-empty h3{margin:0;font-size:15px;color:var(--u-ink-2,#ccc);font-weight:500}
+.gw-empty p{margin:0;font-size:12px;line-height:1.6;max-width:300px}
+
+.gw-foot{
+  height:26px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;
+  font-size:11.5px;color:var(--u-ink-3,#888);
+  background:var(--u-bg-2,#333);border-top:1px solid var(--u-line,#1e1e1e);
+}
+.gw-foot .spacer{flex:1}
+.gw-hint{color:var(--u-ink-3,#777)}

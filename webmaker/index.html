@@ -173,7 +173,7 @@
       <section id="scene-panel">
         <div class="u-panel-head">
           <span class="u-tab active">Scene</span>
-          <span class="u-tab">Game</span>
+          <span class="u-tab" id="tab-game" title="打开游戏大窗口（独立全屏游玩）">Game</span>
           <span class="u-spacer"></span>
           <span class="pv-meta" id="preview-meta">未运行</span>
           <select id="preview-size" class="mini-select" title="预览尺寸">
@@ -334,6 +334,36 @@
     </div>
     <div class="modal-body" id="modal-body"></div>
     <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- 游戏独立大窗口：把 #preview 这个 iframe 整个搬进来，共享同一个引擎实例 -->
+<div class="game-window" id="game-window" aria-hidden="true">
+  <div class="gw-bar">
+    <div class="gw-title">
+      <span class="gw-dot"></span>
+      <span>游戏窗口</span>
+      <span class="gw-sub" id="gw-sub">未运行</span>
+    </div>
+    <div class="gw-tools">
+      <button class="mini" id="gw-size" title="切换 适应窗口 / 100% 原始尺寸">适应窗口</button>
+      <button class="mini" id="gw-native" title="浏览器原生全屏">全屏</button>
+      <button class="mini danger" id="gw-close" title="关闭大窗口（Esc）">关闭 ×</button>
+    </div>
+  </div>
+  <div class="gw-stage" id="gw-stage">
+    <div class="gw-empty" id="gw-empty">
+      <div class="gwe-icon">
+        <svg viewBox="0 0 48 48"><path d="M16 12v24l18-12z"/></svg>
+      </div>
+      <h3>还没有游戏在跑</h3>
+      <p>先点顶栏「运行」，再从这里打开大窗口。</p>
+    </div>
+  </div>
+  <div class="gw-foot">
+    <span id="gw-status">等待运行</span>
+    <span class="spacer"></span>
+    <span class="gw-hint">Esc 关闭 · 空格/回车推进</span>
   </div>
 </div>
 

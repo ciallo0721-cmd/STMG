@@ -1,0 +1,905 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stmg.local/schema/ir.schema.json",
+  "title": "STMG IR 事件流",
+  "description": "STMG 中间层（IR）的结构定义：一份原生事件流由若干事件组成，事件类型（op / t）共 23 种。字段 t 保持原生命名，op 是同值的别名。additionalProperties 恒为 true，保证老事件 / 第三方扩展事件不被卡死。",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "title": "say 事件",
+      "description": "一句台词或旁白",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "say",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "say",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "who": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "说话人，空表示旁白"
+        },
+        "text": {
+          "type": "string",
+          "description": "台词正文"
+        },
+        "line": {
+          "type": "integer",
+          "description": "剧本行号"
+        },
+        "color": {
+          "type": "string",
+          "description": "说话人名字颜色"
+        }
+      },
+      "required": [
+        "t",
+        "who",
+        "text",
+        "line"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "choose 事件",
+      "description": "等玩家选择",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "choose",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "choose",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "选项文本列表"
+        },
+        "line": {
+          "type": "integer",
+          "description": "剧本行号"
+        }
+      },
+      "required": [
+        "t",
+        "options",
+        "line"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "question 事件",
+      "description": "等玩家打字",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "question",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "question",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "输入提示语"
+        },
+        "line": {
+          "type": "integer",
+          "description": "剧本行号"
+        },
+        "qtype": {
+          "type": "string",
+          "description": "输入类型：text / int / num"
+        },
+        "qmin": {
+          "type": "number",
+          "description": "数值下限"
+        },
+        "qmax": {
+          "type": "number",
+          "description": "数值上限"
+        },
+        "qmaxlen": {
+          "type": "integer",
+          "description": "文本最长字符数"
+        }
+      },
+      "required": [
+        "t",
+        "prompt",
+        "line",
+        "qtype"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "label 事件",
+      "description": "剧本标签（跳转锚点）",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "label",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "label",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "name": {
+          "type": "string",
+          "description": "标签名"
+        },
+        "line": {
+          "type": "integer",
+          "description": "剧本行号"
+        }
+      },
+      "required": [
+        "t",
+        "name",
+        "line"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "camera 事件",
+      "description": "镜头演出（震屏 / 推拉 / 平移）",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "camera",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "camera",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "mode": {
+          "type": "string",
+          "description": "镜头模式：shake / zoom / pan"
+        },
+        "dur": {
+          "type": "number",
+          "description": "动画时长（秒）"
+        },
+        "amp": {
+          "type": "number",
+          "description": "震屏幅度（像素）"
+        },
+        "zoom": {
+          "type": "number",
+          "description": "缩放目标值"
+        },
+        "dx": {
+          "type": "number",
+          "description": "水平平移量（屏宽比例）"
+        },
+        "dy": {
+          "type": "number",
+          "description": "垂直平移量（屏高比例）"
+        }
+      },
+      "required": [
+        "t",
+        "mode",
+        "dur"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "transition 事件",
+      "description": "转场遮罩",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "transition",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "transition",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "kind": {
+          "type": "string",
+          "description": "转场类型：fade / dissolve / flash"
+        },
+        "dur": {
+          "type": "number",
+          "description": "转场时长（秒）"
+        }
+      },
+      "required": [
+        "t",
+        "kind",
+        "dur"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "avg 事件",
+      "description": "AVG 绘图层",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "avg",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "avg",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "action": {
+          "type": "string",
+          "description": "draw（画）/ clear（清屏）"
+        },
+        "shape": {
+          "type": "string",
+          "description": "形状名"
+        },
+        "x": {
+          "type": "number",
+          "description": "横坐标"
+        },
+        "y": {
+          "type": "number",
+          "description": "纵坐标"
+        },
+        "color": {
+          "type": "string",
+          "description": "颜色"
+        },
+        "size": {
+          "type": "number",
+          "description": "尺寸"
+        },
+        "width": {
+          "type": "integer",
+          "description": "线宽"
+        },
+        "ops": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "用户自定义形状的绘图指令"
+        }
+      },
+      "required": [
+        "t",
+        "action"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "toast 事件",
+      "description": "右上角提示",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "toast",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "toast",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "text": {
+          "type": "string",
+          "description": "提示文字"
+        }
+      },
+      "required": [
+        "t",
+        "text"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "achieve 事件",
+      "description": "成就解锁",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "achieve",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "achieve",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "name": {
+          "type": "string",
+          "description": "成就名称"
+        },
+        "is_new": {
+          "type": "boolean",
+          "description": "是不是这次刚解锁"
+        }
+      },
+      "required": [
+        "t",
+        "name",
+        "is_new"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "hide 事件",
+      "description": "隐藏图层",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "hide",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "hide",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "what": {
+          "type": "string",
+          "description": "要藏的东西：sprite / picture / tag"
+        }
+      },
+      "required": [
+        "t",
+        "what"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "stop 事件",
+      "description": "停音频",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "stop",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "stop",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "what": {
+          "type": "string",
+          "description": "要停的音频：bgm / se / voice / all"
+        }
+      },
+      "required": [
+        "t",
+        "what"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "bg 事件",
+      "description": "换背景",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "bg",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "bg",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "背景图片路径"
+        },
+        "clear": {
+          "type": "boolean",
+          "description": "换背景时顺带清场"
+        },
+        "dur": {
+          "type": "number",
+          "description": "补间时长（秒）"
+        }
+      },
+      "required": [
+        "t",
+        "path",
+        "clear"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "picture 事件",
+      "description": "背景上的叠图",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "picture",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "picture",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "叠图路径"
+        },
+        "dur": {
+          "type": "number",
+          "description": "补间时长（秒）"
+        }
+      },
+      "required": [
+        "t",
+        "path"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "sprite 事件",
+      "description": "立绘",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "sprite",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "sprite",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "立绘图片路径"
+        },
+        "pos": {
+          "type": "string",
+          "description": "站位：left / center / right"
+        },
+        "tag": {
+          "type": "string",
+          "description": "立绘标识（用来区分同屏多张）"
+        },
+        "scale": {
+          "type": "number",
+          "description": "缩放"
+        },
+        "alpha": {
+          "type": "integer",
+          "description": "透明度"
+        },
+        "y": {
+          "type": "number",
+          "description": "纵向偏移"
+        },
+        "rotate": {
+          "type": "number",
+          "description": "旋转角度"
+        },
+        "expr": {
+          "type": "string",
+          "description": "自定义表达式"
+        },
+        "dur": {
+          "type": "number",
+          "description": "补间时长（秒）"
+        }
+      },
+      "required": [
+        "t",
+        "path",
+        "pos",
+        "tag"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "bgm 事件",
+      "description": "背景音乐",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "bgm",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "bgm",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "音乐文件路径"
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "是否循环"
+        }
+      },
+      "required": [
+        "t",
+        "path",
+        "loop"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "se 事件",
+      "description": "音效",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "se",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "se",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "音效文件路径"
+        }
+      },
+      "required": [
+        "t",
+        "path"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "voice 事件",
+      "description": "语音",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "voice",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "voice",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "path": {
+          "type": "string",
+          "description": "语音文件路径"
+        },
+        "auto": {
+          "type": "boolean",
+          "description": "是不是自动挂载的配音"
+        },
+        "tag": {
+          "type": "string",
+          "description": "配音对应的角色名"
+        }
+      },
+      "required": [
+        "t",
+        "path"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "python 事件",
+      "description": "载入 python 扩展库",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "python",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "python",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "name": {
+          "type": "string",
+          "description": "扩展库名"
+        }
+      },
+      "required": [
+        "t",
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "api_result 事件",
+      "description": "联网结果",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "api_result",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "api_result",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "ok": {
+          "type": "boolean",
+          "description": "请求是否成功"
+        },
+        "result": {
+          "description": "返回内容（任意 JSON 值）"
+        },
+        "n": {
+          "type": "integer",
+          "description": "第几次调用"
+        }
+      },
+      "required": [
+        "t",
+        "ok",
+        "result",
+        "n"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "os_result 事件",
+      "description": "受控文件操作结果",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "os_result",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "description": "op 别名（IR 层用，值 = os_result）；原生事件里这个字段是操作名（read / create / remove / revision）",
+          "anyOf": [
+            {
+              "const": "os_result"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "read",
+                "create",
+                "remove",
+                "revision"
+              ]
+            }
+          ]
+        },
+        "ok": {
+          "type": "boolean",
+          "description": "操作是否成功"
+        },
+        "path": {
+          "type": "string",
+          "description": "文件路径"
+        },
+        "content": {
+          "type": "string",
+          "description": "读到的内容"
+        },
+        "n": {
+          "type": "integer",
+          "description": "第几次调用"
+        }
+      },
+      "required": [
+        "t",
+        "ok",
+        "op",
+        "path",
+        "content",
+        "n"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "wait 事件",
+      "description": "停一会儿再往下",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "wait",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "wait",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "dur": {
+          "type": "number",
+          "description": "等待时长（秒）"
+        }
+      },
+      "required": [
+        "t",
+        "dur"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "fatal 事件",
+      "description": "跑不动了（致命错误）",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "fatal",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "fatal",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        },
+        "message": {
+          "type": "string",
+          "description": "错误说明"
+        },
+        "trace": {
+          "type": "string",
+          "description": "调用栈（开发模式才有）"
+        }
+      },
+      "required": [
+        "t",
+        "message",
+        "trace"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "title": "end 事件",
+      "description": "剧本结束",
+      "properties": {
+        "t": {
+          "type": "string",
+          "const": "end",
+          "description": "原生事件类型（兼容运行时，字段名保持叫 t）"
+        },
+        "op": {
+          "type": "string",
+          "const": "end",
+          "description": "op 别名（IR 层用，与 t 同值）"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    }
+  ],
+  "$defs": {
+    "ir_node": {
+      "type": "object",
+      "title": "IR 节点",
+      "description": "IR 层的单个节点（op / args / blocking / module / line / meta）",
+      "properties": {
+        "op": {
+          "type": "string",
+          "description": "事件类型"
+        },
+        "args": {
+          "type": "object",
+          "description": "原生事件除 t 外的全部字段"
+        },
+        "blocking": {
+          "type": "boolean",
+          "description": "要不要等玩家操作"
+        },
+        "module": {
+          "type": "string",
+          "enum": [
+            "adv",
+            "audio",
+            "core",
+            "net",
+            "os",
+            "script",
+            "stage"
+          ],
+          "description": "归属模块"
+        },
+        "line": {
+          "type": "integer",
+          "description": "剧本行号"
+        },
+        "meta": {
+          "type": "object",
+          "description": "扩展元数据"
+        }
+      },
+      "required": [
+        "op",
+        "args",
+        "blocking",
+        "module",
+        "line",
+        "meta"
+      ],
+      "additionalProperties": true
+    },
+    "ir_doc": {
+      "type": "object",
+      "title": "IR 文档",
+      "description": "一段剧本的 IR 序列",
+      "properties": {
+        "format": {
+          "const": 1,
+          "description": "文档格式版本"
+        },
+        "kind": {
+          "const": "stmg.ir",
+          "description": "文档种类"
+        },
+        "title": {
+          "type": "string",
+          "description": "剧本标题"
+        },
+        "meta": {
+          "type": "object",
+          "description": "文档级元数据"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ir_node"
+          },
+          "description": "IR 节点列表"
+        }
+      },
+      "required": [
+        "format",
+        "kind",
+        "nodes"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

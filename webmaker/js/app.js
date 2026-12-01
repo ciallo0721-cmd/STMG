@@ -30,6 +30,16 @@
 
   var editor = null;
 
+  /* ==================== Unity 风格面板：事件转发 ==================== */
+  /* 只做「转发」，不改既有逻辑。新面板（Hierarchy / Inspector / Timeline）
+     通过 window.STMGUnity 收发事件，通过 window.STMG_APP 拿数据。 */
+  function unityEmit(ev, data) {
+    var u = window.STMGUnity;
+    if (u && typeof u.emit === "function") {
+      try { u.emit(ev, data); } catch (e) { console.warn("[Unity] 事件出错", e); }
+    }
+  }
+
   /* ==================== 小工具 ==================== */
   function toast(text, bad) {
     var el = document.createElement("div");
@@ -172,6 +182,13 @@
     box.innerHTML = "";
     if (!state.proj) return;
 
+    /* Unity 风格布局：资源树交给 Hierarchy 面板按「脚本/图片/音频/其它」分组画。
+       没挂上 Hierarchy 时退回原来那棵平铺目录树（老逻辑一字未改）。 */
+    if (window.STMGHierarchy && typeof window.STMGHierarchy.renderTree === "function") {
+      window.STMGHierarchy.renderTree(box);
+      return;
+    }
+
     var files = Object.keys(state.proj.files).sort(cmpFile);
     var tree = { dirs: {}, files: [] };
 
@@ -298,6 +315,7 @@
     renderTree();
     updateGutterMarkers();
     $("sb-script").textContent = "剧本：" + path + " · " + editor.getValue().split("\n").length + " 行";
+    unityEmit("file-opened", { path: path, text: f.text || "" });
   }
 
   function previewAsset(path) {
@@ -846,8 +864,15 @@
       '<div class="progress-text" id="exp-p"></div>'
     ].join("");
 
+    /* 顶栏「平台」切换器选了什么，这里就默认勾选哪一项 */
     var kind = "desktop";
+    var plat = $("platform-select");
+    var want = plat ? plat.value : "";
+    if (want === "web" || want === "single" || want === "project" || want === "desktop") kind = want;
+
     Array.prototype.forEach.call(body.querySelectorAll(".tpl"), function (b) {
+      if (b.dataset.k === kind) b.classList.add("sel");
+      else b.classList.remove("sel");
       b.onclick = function () {
         Array.prototype.forEach.call(body.querySelectorAll(".tpl"), function (x) {
           x.classList.remove("sel");
@@ -1223,6 +1248,54 @@
     });
   }
 
+  /* ==================== Unity 风格面板：对外能力 ==================== */
+  /* 新面板（Hierarchy / Inspector / Timeline）要用的东西都从这里拿，
+     既有逻辑一行没动，只是把内部能力递出去。 */
+  function unityApi() {
+    return {
+      /* 当前项目 */
+      project: function () { return state.proj; },
+      /* 打开文件 */
+      openFile: function (path) { openFile(path); },
+      /* 跳到某一行（自动切到剧本文件） */
+      gotoLine: function (line) {
+        if (!state.proj) return;
+        var path = "script.stm";
+        if (!state.proj.files[path]) {
+          var stm = Object.keys(state.proj.files).filter(function (p) {
+            return FS.kindOf(p) === "stm";
+          })[0];
+          path = stm || path;
+        }
+        if (state.active !== path && state.proj.files[path]) openFile(path);
+        if (editor) editor.gotoLine(line);
+      },
+      /* 改文件内容（回写剧本 / project.json 用） */
+      writeFileText: function (path, text) {
+        if (!state.proj) return false;
+        var f = state.proj.files[path];
+        if (!f) {
+          f = { type: "text", text: text };
+          state.proj.files[path] = f;
+        } else {
+          f.text = text;
+        }
+        /* 正好打开着这个文件就同步到编辑器 */
+        if (state.active === path && editor) {
+          editor.setValue(text);
+        }
+        markDirty();
+        scheduleCheck();
+        unityEmit("script-changed", { path: path, text: text });
+        return true;
+      },
+      /* 当前打开的文件 */
+      activePath: function () { return state.active; },
+      /* 编辑器实例 */
+      editor: function () { return editor; }
+    };
+  }
+
   /* ==================== 初始化 ==================== */
   async function init() {
     editor = new window.STMGEditor($("editor"), {
@@ -1233,9 +1306,14 @@
         f.text = v;
         markDirty();
         scheduleCheck();
+        unityEmit("script-changed", { path: state.active, text: v });
       },
       onCursor: function (p) {
         $("pos-info").textContent = "行 " + p.line + "，列 " + p.col;
+        unityEmit("cursor-moved", p);
+      },
+      onCursorLine: function (line) {
+        unityEmit("cursor-line", line);
       }
     });
 
@@ -1330,6 +1408,13 @@
       toast("本地存储不可用（隐私模式？），改动不会保留", true);
     }
 
+    // 挂载 Unity 风格新面板（Hierarchy / Inspector / Timeline）
+    /* 放在项目恢复之后：这样新面板一启动就能拿到剧本与资源树。 */
+    if (window.STMGUnity) {
+      window.STMGUnity.setApi(unityApi());
+      window.STMGUnity.boot();
+    }
+
     // 后台预热引擎，第一次点运行就不用等
     setEngineBadge("busy", "引擎预热中…");
     Engine.boot(function (s) {
@@ -1351,7 +1436,12 @@
     run: run,
     check: doCheck,
     save: saveNow,
-    editor: function () { return editor; }
+    editor: function () { return editor; },
+    /* Unity 风格面板要用的几个入口（只递能力，不改行为） */
+    openFile: function (path) { openFile(path); },
+    gotoLine: function (line) { unityApi().gotoLine(line); },
+    writeFileText: function (path, text) { return unityApi().writeFileText(path, text); },
+    activePath: function () { return state.active; }
   };
 
   if (document.readyState === "loading") {

@@ -175,6 +175,8 @@
     this.lang = "text";
     this.onChange = opts.onChange || function () {};
     this.onCursor = opts.onCursor || function () {};
+    /* 光标行钩子：Unity 布局用它把当前行同步到 Hierarchy 高亮 */
+    this.onCursorLine = opts.onCursorLine || function () {};
     this.markers = {};
     this._gutterN = 0;
     this._raf = 0;
@@ -291,6 +293,8 @@
     var el = this.gutterInner.children[p.line - 1];
     if (el && document.activeElement === this.ta) { el.classList.add("cur"); this._curEl = el; }
     this.onCursor(p, !!blur);
+    /* 光标行通知（Hierarchy 高亮用）。出错不能影响编辑器本身。 */
+    try { this.onCursorLine(p.line, p); } catch (e) {}
   };
 
   STMGEditor.prototype.gotoLine = function (n, col) {

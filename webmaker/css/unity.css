@@ -1,0 +1,501 @@
+/* ==========================================================================
+   STMG 制作器 · Unity 风格主题
+   --------------------------------------------------------------------------
+   本文件只「新增选择器」，不改动 app.css 的任何既有规则。
+   app.css 先加载、unity.css 后加载，同特异性的规则由本文件覆盖。
+
+   配色（契约 5.2 第 7 条）：
+     背景 #2b2b2b / 面板 #383838 / 选中高亮 #2b7cd3 / 分割线 #1e1e1e
+   ========================================================================== */
+
+:root{
+  /* Unity 配色板 */
+  --u-bg:        #2b2b2b;   /* 编辑器背景 */
+  --u-panel:     #383838;   /* 面板底色 */
+  --u-panel-2:   #414141;   /* 面板内浅一档 */
+  --u-head:      #3a3a3a;   /* 面板标题条 */
+  --u-line:      #1e1e1e;   /* 分割线 */
+  --u-line-2:    #555555;   /* 分割线（悬停） */
+  --u-sel:       #2b7cd3;   /* 选中高亮（Unity 蓝） */
+  --u-ink:       #dcdcdc;   /* 正文 */
+  --u-ink-2:     #a0a0a0;   /* 次要文字 */
+  --u-ink-3:     #6e6e6e;   /* 弱化文字 */
+  --u-warn:      #ffb454;
+  --u-err:       #ff6b6b;
+  --u-ok:        #7ec37e;
+
+  /* 面板尺寸（JS 拖分隔条时改这几个变量） */
+  --u-hier-w:    260px;
+  --u-insp-w:    300px;
+  --u-tl-h:      210px;
+  --u-scene-h:   42%;
+}
+
+/* ============================ 骨架：四行 ============================ */
+/* 顶栏 / 主体 / Timeline / 状态栏 */
+#app.unity{
+  grid-template-rows:auto minmax(0,1fr) auto 24px;
+  background:var(--u-bg);
+  color:var(--u-ink);
+}
+
+/* ============================ 顶栏 ============================ */
+#topbar{
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+  padding:0;height:auto;
+  background:var(--u-panel);
+  border-bottom:1px solid var(--u-line);
+  position:relative;z-index:20;
+}
+
+/* --- 第一行：菜单栏 --- */
+.u-menubar{
+  display:flex;align-items:center;gap:8px;
+  height:28px;padding:0 8px;flex:none;
+  background:var(--u-panel);
+  border-bottom:1px solid var(--u-line);
+}
+.u-menus{display:flex;align-items:center;gap:1px;height:100%}
+.u-menu{position:relative;height:100%;display:flex;align-items:center}
+.u-menu-btn{
+  height:22px;padding:0 9px;border-radius:3px;
+  font-size:12.5px;color:var(--u-ink-2);
+  transition:background .12s,color .12s;
+}
+.u-menu-btn:hover{background:var(--u-panel-2);color:var(--u-ink)}
+.u-menu.open .u-menu-btn{background:var(--u-sel);color:#fff}
+.u-drop{
+  position:absolute;top:24px;left:0;z-index:60;
+  min-width:180px;padding:4px;
+  background:var(--u-panel-2);
+  border:1px solid var(--u-line);
+  border-radius:4px;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);
+  display:none;
+}
+.u-menu.open .u-drop{display:block}
+.u-drop button{
+  display:block;width:100%;text-align:left;
+  padding:5px 9px;border-radius:3px;font-size:12.5px;color:var(--u-ink);
+}
+.u-drop button:hover{background:var(--u-sel);color:#fff}
+.u-drop hr{border:0;border-top:1px solid var(--u-line);margin:4px 2px}
+
+.brand{display:flex;align-items:center;gap:7px;padding-right:6px}
+.brand .logo{
+  width:20px;height:20px;border-radius:4px;font-size:12px;
+  background:var(--u-sel);color:#fff;box-shadow:none;
+}
+.brand-name{font-size:13px;font-weight:600;color:var(--u-ink)}
+.brand-name em{color:var(--u-ink-3);font-size:11px}
+
+.project-chip{
+  height:22px;padding:0 8px;border-radius:3px;
+  background:var(--u-bg);border:1px solid var(--u-line);
+  font-size:12px;max-width:260px;
+}
+.project-chip:hover{border-color:var(--u-line-2)}
+.project-chip .dot{width:6px;height:6px;background:var(--u-ok)}
+.project-chip .dot.dirty{background:var(--u-warn);box-shadow:none}
+#project-name{max-width:150px;font-size:12px}
+.chip-sub{color:var(--u-ink-3);font-size:11px;border-left:1px solid var(--u-line);padding-left:6px}
+
+.engine-badge{
+  height:20px;padding:0 8px;border-radius:10px;font-size:11px;
+  background:var(--u-bg);border:1px solid var(--u-line);color:var(--u-ink-3);
+}
+.engine-badge.ready{border-color:#2f6b3f;color:#9ee5a8}
+.engine-badge.ready .pulse{background:var(--u-ok);box-shadow:none;animation:none}
+.engine-badge.busy{border-color:#6b5326;color:#ffd08a}
+.engine-badge.busy .pulse{background:var(--u-warn);animation:none}
+.engine-badge.bad{border-color:#6b2f2f;color:#ff9d9d}
+.engine-badge.bad .pulse{background:var(--u-err)}
+
+/* --- 第二行：工具栏 --- */
+.u-toolbar{
+  display:flex;align-items:center;gap:8px;
+  height:34px;padding:0 8px;flex:none;
+  background:var(--u-panel);
+}
+.u-toolbar .btn{
+  height:24px;padding:0 9px;border-radius:3px;font-size:12px;
+  background:var(--u-panel-2);border:1px solid var(--u-line);color:var(--u-ink);
+}
+.u-toolbar .btn:hover{background:#4a4a4a;border-color:var(--u-line-2)}
+.u-toolbar .btn.ghost{background:transparent}
+.u-toolbar .btn.primary{background:var(--u-sel);border-color:var(--u-sel);color:#fff}
+.u-toolbar .btn.icon{width:24px;padding:0}
+.u-toolbar svg{width:13px;height:13px;stroke-width:1.7}
+.tb-group{display:flex;align-items:center;gap:4px}
+.tb-sep{width:1px;height:18px;background:var(--u-line);margin:0 2px}
+
+.u-platform{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--u-ink-3)}
+.mini-select{
+  height:22px;border-radius:3px;background:var(--u-bg);
+  border:1px solid var(--u-line);color:var(--u-ink-2);
+  font-size:11.5px;padding:0 3px;outline:none;
+}
+.mini-select:focus{border-color:var(--u-sel)}
+
+/* 播放控件：▶ ‖ ■ */
+.u-play{display:flex;align-items:center;gap:3px;padding-left:4px;border-left:1px solid var(--u-line)}
+.u-play .btn.icon.play{
+  width:24px;height:24px;border-radius:3px;background:transparent;border:1px solid transparent;
+}
+.u-play .btn.icon.play:hover{background:var(--u-panel-2);border-color:var(--u-line)}
+.u-play .btn.icon.play.on{background:var(--u-sel);border-color:var(--u-sel);color:#fff}
+#btn-pause.on{background:var(--u-warn);border-color:var(--u-warn);color:#2b2b2b}
+
+/* ============================ 主体五区 ============================ */
+#main{
+  display:grid;
+  grid-template-columns:var(--u-hier-w) 4px minmax(0,1fr) 4px var(--u-insp-w);
+  grid-template-areas:"hier hs center hs2 insp";
+  min-height:0;background:var(--u-bg);position:relative;
+}
+#hierarchy-panel{grid-area:hier}
+#vsplit-a{grid-area:hs}
+#center{grid-area:center}
+#vsplit-b{grid-area:hs2}
+#inspector-panel{grid-area:insp}
+
+/* 竖向分隔条 */
+.vsplit{background:var(--u-line);cursor:col-resize;position:relative;z-index:6}
+.vsplit::after{content:"";position:absolute;inset:0 1px;background:transparent;transition:background .15s}
+.vsplit:hover::after,.vsplit.drag::after{background:var(--u-sel);opacity:.8}
+
+/* 中间一列：Scene（上）+ Code（下） */
+#center{
+  display:grid;
+  grid-template-rows:var(--u-scene-h) 4px minmax(0,1fr);
+  min-width:0;min-height:0;background:var(--u-bg);
+}
+.hsplit{background:var(--u-line);cursor:row-resize;position:relative;z-index:6}
+.hsplit::after{content:"";position:absolute;inset:1px 0;background:transparent;transition:background .15s}
+.hsplit:hover::after,.hsplit.drag::after{background:var(--u-sel);opacity:.8}
+
+/* 面板通用外壳 */
+#hierarchy-panel,#inspector-panel,#scene-panel,#code-panel,#timeline-panel{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:var(--u-panel);
+  overflow:hidden;
+}
+#hierarchy-panel{border-right:1px solid var(--u-line)}
+#inspector-panel{border-left:1px solid var(--u-line)}
+#scene-panel{background:var(--u-bg);border-bottom:1px solid var(--u-line);position:relative}
+#code-panel{background:var(--u-bg)}
+#timeline-panel{border-top:1px solid var(--u-line);height:var(--u-tl-h)}
+
+/* 面板标题条 */
+.u-panel-head{
+  display:flex;align-items:center;gap:6px;flex:none;
+  height:24px;padding:0 8px;
+  background:var(--u-head);
+  border-bottom:1px solid var(--u-line);
+  font-size:11.5px;color:var(--u-ink-2);
+}
+.u-panel-head.sub{background:var(--u-head);border-top:1px solid var(--u-line)}
+.u-panel-title{font-weight:600;color:var(--u-ink)}
+.u-panel-sub{color:var(--u-ink-3);font-size:11px}
+.u-spacer{flex:1}
+.u-tab{
+  padding:2px 8px;border-radius:3px;font-size:11.5px;color:var(--u-ink-3);
+  border:1px solid transparent;
+}
+.u-tab.active{background:var(--u-bg);color:var(--u-ink);border-color:var(--u-line)}
+.u-panel-head .mini{color:var(--u-ink-3)}
+.u-panel-head .mini:hover{background:var(--u-panel-2);color:var(--u-ink);border-color:var(--u-line)}
+.side-actions{margin-left:auto;display:flex;gap:2px}
+.mini{
+  min-width:20px;height:20px;padding:0 5px;border-radius:3px;
+  color:var(--u-ink-3);font-size:11.5px;display:inline-grid;place-items:center;
+  border:1px solid transparent;transition:.12s;
+}
+.mini:hover{background:var(--u-panel-2);color:var(--u-ink);border-color:var(--u-line)}
+.mini.danger:hover{color:var(--u-err);border-color:#5a2b2b}
+.mini b{color:var(--u-warn);font-weight:700;margin-left:3px}
+
+/* 滚动容器 */
+.u-scroll{overflow:auto;flex:1;min-height:0}
+
+/* ============================ Hierarchy ============================ */
+#hier-labels{flex:1 1 55%;min-height:90px;overflow:auto;padding:2px 0}
+#tree{flex:1 1 45%;min-height:70px;overflow:auto;padding:2px 0 8px;border-top:1px solid var(--u-line)}
+.side-foot{
+  flex:none;border-top:1px solid var(--u-line);padding:6px 8px;
+  font-size:11px;color:var(--u-ink-3);
+}
+.drop-hint{
+  border:1px dashed var(--u-line-2);border-radius:3px;
+  padding:5px 6px;text-align:center;margin-bottom:5px;line-height:1.35;
+}
+.drop-hint.hot{border-color:var(--u-sel);color:var(--u-sel);background:#333}
+.storage-line{display:flex;justify-content:space-between}
+
+/* 树节点（沿用 app.css 的 .node 结构，只换配色） */
+.tree .node{color:var(--u-ink-2);height:23px}
+.tree .node:hover{background:var(--u-panel-2);color:var(--u-ink)}
+.tree .node.active{background:var(--u-sel);color:#fff}
+.tree .node.active::before{background:#fff}
+.tree .node.dir-node{color:var(--u-ink-3);font-size:11.5px}
+.tree .node .ico{color:#2b2b2b}
+
+/* 标签树 */
+.hier-group{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 8px 2px;font-size:10.5px;letter-spacing:.5px;
+  color:var(--u-ink-3);text-transform:uppercase;
+}
+.hier-item{
+  display:flex;align-items:center;gap:6px;
+  height:23px;padding:0 8px 0 10px;
+  font-size:12.5px;color:var(--u-ink-2);cursor:pointer;
+  border-left:2px solid transparent;user-select:none;
+}
+.hier-item:hover{background:var(--u-panel-2);color:var(--u-ink)}
+.hier-item.active{background:var(--u-sel);color:#fff;border-left-color:#fff}
+/* 光标当前所在的段落（左边一道竖条，和「选中」区分开） */
+.hier-item.at-line:not(.active){border-left-color:var(--u-warn)}
+.hier-item.at-line.active{border-left-color:#fff}
+.hier-item .h-ico{
+  width:14px;height:14px;border-radius:3px;flex:none;
+  display:grid;place-items:center;font-size:9px;font-weight:700;
+  background:#565656;color:#e8e8e8;
+}
+.hier-item.chapter .h-ico{background:#7a5a20;color:#ffd79a}
+.hier-item .h-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hier-item .h-meta{margin-left:auto;font-size:10.5px;color:var(--u-ink-3);flex:none}
+.hier-item.active .h-meta{color:#dbe9fb}
+.hier-hint{padding:8px 10px;font-size:11.5px;color:var(--u-ink-3);line-height:1.6}
+
+/* ============================ Scene 视图 ============================ */
+#preview-pane{flex:1;min-height:0;display:flex;flex-direction:column;background:#1a1a1a;border-left:none}
+.preview-body{background:#151515}
+.preview-foot{background:var(--u-head);border-top:1px solid var(--u-line)}
+.preview-empty{color:var(--u-ink-3)}
+.preview-empty h3{color:var(--u-ink-2)}
+.pe-icon{background:var(--u-panel);border-color:var(--u-line-2)}
+.pe-icon svg{fill:var(--u-ink-3)}
+.pv-meta{color:var(--u-ink-3);font-size:11px}
+
+/* 预览暂停时的遮挡层（Pause 只挡画面，不停引擎） */
+.preview-paused{
+  position:absolute;inset:0;z-index:5;
+  display:none;place-items:center;
+  background:rgba(24,24,24,.84);
+}
+.preview-paused.on{display:grid}
+.preview-paused span{
+  font-size:13px;color:var(--u-ink);letter-spacing:1px;
+  padding:8px 18px;border:1px solid var(--u-line-2);border-radius:4px;
+  background:var(--u-panel);
+}
+
+/* Unity 风格 Gizmo 角标 */
+.u-gizmo{
+  position:absolute;right:10px;bottom:10px;width:58px;height:58px;
+  opacity:.72;pointer-events:none;z-index:6;
+}
+.u-gizmo svg{width:58px;height:58px;stroke-width:2.4;fill:none}
+.u-gizmo .gz-ring{stroke:#8a8a8a}
+.u-gizmo .gz-y{stroke:#6ec06e}
+.u-gizmo .gz-x{stroke:#d06a6a}
+.u-gizmo .gz-z{stroke:#6a8fd0}
+.u-gizmo .gz-ball{fill:#dcdcdc;stroke:none}
+
+/* ============================ Code 视图 ============================ */
+#editor-pane{background:var(--u-bg)}
+.tabbar{background:var(--u-head);border-bottom:1px solid var(--u-line);height:28px}
+.tab{font-size:12px;color:var(--u-ink-3)}
+.tab:hover{background:var(--u-panel-2);color:var(--u-ink-2)}
+.tab.active{background:var(--u-bg);color:var(--u-ink)}
+.tab.active::after{background:var(--u-sel)}
+.tabbar-right{border-left:1px solid var(--u-line)}
+.gutter{background:var(--u-bg);border-right:1px solid var(--u-line);color:#4a4a4a}
+.gutter .ln.err{color:#ff9b9b;background:#3a2020}
+.gutter .ln.warn{color:#ffd28f;background:#383018}
+.gutter .ln.cur{color:#e0e0e0}
+.empty-state{background:var(--u-bg);color:var(--u-ink-3)}
+.empty-state h3{color:var(--u-ink-2)}
+.editor-foot{background:var(--u-head);border-top:1px solid var(--u-line);color:var(--u-ink-3)}
+
+/* ============================ Inspector ============================ */
+#inspector-body{flex:1 1 auto;min-height:0;overflow:auto;padding:0}
+.insp-empty{padding:14px 12px;font-size:12px;color:var(--u-ink-3);line-height:1.7}
+.insp-section{
+  padding:8px 10px 4px;font-size:10.5px;letter-spacing:.6px;
+  color:var(--u-ink-3);text-transform:uppercase;
+}
+.insp-field{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:12px}
+.insp-field > label{width:74px;flex:none;color:var(--u-ink-3);font-size:11.5px}
+.insp-field > .val{
+  flex:1;min-width:0;color:var(--u-ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.insp-field input[type=text]{
+  flex:1;min-width:0;height:22px;padding:0 6px;border-radius:3px;
+  background:var(--u-bg);border:1px solid var(--u-line);
+  color:var(--u-ink);font-size:12px;outline:none;
+}
+.insp-field input[type=text]:focus{border-color:var(--u-sel)}
+.insp-field input:disabled{opacity:.55}
+.insp-tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;background:#4a4a4a;color:var(--u-ink)}
+.insp-tag.chapter{background:#6b4d1c;color:#ffd79a}
+.insp-actions{display:flex;gap:6px;padding:6px 10px 10px}
+.insp-actions .btn{
+  height:22px;padding:0 9px;border-radius:3px;font-size:11.5px;
+  background:var(--u-panel-2);border:1px solid var(--u-line);color:var(--u-ink);
+}
+.insp-actions .btn:hover{background:#4a4a4a;border-color:var(--u-line-2)}
+.insp-actions .btn.primary{background:var(--u-sel);border-color:var(--u-sel);color:#fff}
+.insp-note{padding:0 10px 10px;font-size:11px;color:var(--u-ink-3);line-height:1.6}
+.insp-note.warn{color:var(--u-warn)}
+
+/* 问题面板搬进 Inspector 底部 */
+#inspector-panel .issues{
+  flex:none;height:140px;min-height:0;
+  background:var(--u-head);border-top:1px solid var(--u-line);
+  display:flex;flex-direction:column;
+}
+#inspector-panel .issues.collapsed{height:26px}
+#inspector-panel .issues.collapsed .issues-body{display:none}
+#inspector-panel .issues-head{
+  height:26px;padding:0 10px;font-size:11px;
+  color:var(--u-ink-3);border-bottom:1px solid var(--u-line);cursor:pointer;
+}
+#inspector-panel .issue-row:hover{background:var(--u-panel-2)}
+#inspector-panel .issue-ok{color:var(--u-ink-3)}
+
+/* ============================ Timeline ============================ */
+#timeline-body{flex:1;min-height:0;display:flex;overflow:hidden}
+#tl-names{flex:none;width:96px;border-right:1px solid var(--u-line);background:var(--u-head);overflow:hidden}
+#tl-names .tl-name{
+  height:26px;display:flex;align-items:center;gap:5px;
+  padding:0 8px;font-size:11.5px;color:var(--u-ink-2);
+  border-bottom:1px solid var(--u-line);
+}
+#tl-names .tl-name .n-dot{width:7px;height:7px;border-radius:2px;flex:none}
+#tl-scroll{flex:1;min-width:0;overflow:auto;position:relative}
+#tl-content{position:relative;min-height:100%}
+#tl-ruler{
+  position:sticky;top:0;z-index:3;height:22px;
+  background:var(--u-head);border-bottom:1px solid var(--u-line);
+}
+#tl-ruler .tl-tick{
+  position:absolute;top:0;bottom:0;border-left:1px solid var(--u-line-2);
+  font-size:10px;color:var(--u-ink-3);padding-left:3px;line-height:22px;user-select:none;
+}
+#tl-tracks{position:relative}
+.tl-row{position:relative;height:26px;border-bottom:1px solid var(--u-line)}
+.tl-row:nth-child(odd){background:#313131}
+.tl-clip{
+  position:absolute;top:3px;height:20px;border-radius:3px;
+  font-size:10.5px;line-height:20px;padding:0 5px;
+  color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  cursor:pointer;border:1px solid rgba(0,0,0,.35);
+}
+.tl-clip:hover{filter:brightness(1.15)}
+.tl-clip.camera{background:#7a5ec9}
+.tl-clip.bg{background:#3f8fd0}
+.tl-clip.sprite{background:#3fa87a}
+.tl-clip.audio{background:#d08a3f}
+.tl-clip.text{background:#5f5f5f}
+
+#tl-playhead{
+  position:absolute;top:0;bottom:0;width:1px;
+  background:var(--u-sel);z-index:4;cursor:ew-resize;pointer-events:none;
+}
+#tl-playhead.on{pointer-events:auto}
+#tl-playhead::before{
+  content:"";position:absolute;top:0;left:-5px;
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:8px solid var(--u-sel);
+}
+
+/* ============================ 状态栏 ============================ */
+#statusbar{
+  background:var(--u-panel);
+  border-top:1px solid var(--u-line);
+  color:var(--u-ink-3);font-size:11px;gap:12px;padding:0 10px;
+}
+.sb-item{color:var(--u-ink-3)}
+.sb-item.ok{color:var(--u-ok)}
+.sb-item.bad{color:var(--u-err)}
+.sb-item.warn{color:var(--u-warn)}
+.sb-item.muted{color:#4f4f4f}
+
+/* ============================ 模态 / 遮罩微调 ============================ */
+.modal{background:var(--u-panel);border-color:var(--u-line);border-radius:5px}
+.modal-head{border-bottom-color:var(--u-line)}
+.modal-body{color:var(--u-ink-2)}
+.modal-foot{background:var(--u-head);border-top-color:var(--u-line)}
+.field input[type=text],.field input[type=number],.field select,.field textarea{
+  background:var(--u-bg);border-color:var(--u-line);color:var(--u-ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--u-sel)}
+.field label{color:var(--u-ink-3)}
+.tpl{background:var(--u-bg);border-color:var(--u-line)}
+.tpl:hover{background:#333;border-color:var(--u-line-2)}
+.tpl.sel{border-color:var(--u-sel);background:#33334a;box-shadow:0 0 0 1px var(--u-sel) inset}
+.tpl .tname{color:var(--u-ink)}
+.tpl .tdesc{color:var(--u-ink-3)}
+.progress{background:#1a1a1a}
+.progress i{background:var(--u-sel)}
+
+/* 拖放遮罩 */
+.drop-veil{background:rgba(20,20,20,.82)}
+.dv-box{border-color:var(--u-sel);background:var(--u-panel);box-shadow:none}
+.dv-box span{color:var(--u-ink-3)}
+
+/* ============================ 关闭 Scene 视图 ============================ */
+/* app.js 里点「×」会给 #main 加 .no-preview，这里把 Scene 面板收起来，
+   Inspector 保持可见（Unity 里收 Scene 不会连带收 Inspector）。 */
+#main.no-preview{grid-template-columns:var(--u-hier-w) 4px minmax(0,1fr) 4px var(--u-insp-w)}
+#main.no-preview #scene-panel{display:none}
+#main.no-preview #hsplit-center{display:none}
+#main.no-preview #center{grid-template-rows:0 0 minmax(0,1fr)}
+#main.no-preview #preview-pane{display:none}
+#main.no-preview #vsplit-b{display:block}
+
+/* ============================ 全屏预览（沿用旧语义） ============================ */
+#preview-pane.theater{position:fixed;inset:0;z-index:80;border:0}
+body.theater-on #topbar,
+body.theater-on #sidebar,
+body.theater-on #statusbar,
+body.theater-on #editor-pane,
+body.theater-on .vsplit{display:none}
+body.theater-on #main{grid-template-columns:0 0 1fr 0 0}
+body.theater-on #hierarchy-panel,
+body.theater-on #inspector-panel,
+body.theater-on #timeline-panel,
+body.theater-on #code-panel,
+body.theater-on #hsplit-center{display:none}
+
+/* ============================ 响应式 ============================ */
+/* 窄屏（<1100px）：Inspector 折叠成抽屉 */
+@media (max-width:1100px){
+  #main{grid-template-columns:var(--u-hier-w) 4px minmax(0,1fr) 4px 0}
+  #inspector-panel{
+    position:absolute;right:0;top:0;bottom:0;width:280px;z-index:40;
+    transform:translateX(100%);transition:transform .18s ease;
+    box-shadow:-6px 0 18px rgba(0,0,0,.45);
+  }
+  body.insp-drawer #inspector-panel{transform:translateX(0)}
+  .brand-name{display:none}
+}
+
+/* 更窄（<800px）：Timeline 折叠 */
+@media (max-width:800px){
+  #main{grid-template-columns:0 0 minmax(0,1fr) 4px 0}
+  #hierarchy-panel,#vsplit-a{display:none}
+  #timeline-panel{height:26px}
+  #timeline-body{display:none}
+  #tl-playhead{display:none}
+}
+
+/* app.css 的 820px 断点会把 #preview-pane 隐藏掉，
+   Unity 布局里预览在 Scene 面板内，必须留着。 */
+@media (max-width:820px){
+  #preview-pane{display:flex}
+  #main{grid-template-columns:0 0 minmax(0,1fr) 4px 0}
+}

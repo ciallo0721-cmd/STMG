@@ -4,70 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>STMG 制作器 · 在线项目工坊</title>
+<title>STMG 制作器 · Unity 风格工作台</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/unity.css">
 </head>
 <body>
 
-<div id="app">
+<div id="app" class="unity">
 
   <!-- ============================ 顶栏 ============================ -->
   <header id="topbar">
-    <div class="brand">
-      <span class="logo">S</span>
-      <span class="brand-name">STMG <em>制作器</em></span>
+    <!-- Unity 式菜单栏 -->
+    <div class="u-menubar">
+      <div class="brand">
+        <span class="logo">S</span>
+        <span class="brand-name">STMG <em>制作器</em></span>
+      </div>
+
+      <nav class="u-menus" id="u-menus">
+        <div class="u-menu">
+          <button class="u-menu-btn" data-menu="file" type="button">文件</button>
+          <div class="u-drop" data-drop="file">
+            <button type="button" data-act="new">新建项目…</button>
+            <button type="button" data-act="import">导入项目 / 素材…</button>
+            <button type="button" data-act="export">导出…</button>
+            <hr>
+            <button type="button" data-act="save">保存到浏览器</button>
+          </div>
+        </div>
+        <div class="u-menu">
+          <button class="u-menu-btn" data-menu="edit" type="button">编辑</button>
+          <div class="u-drop" data-drop="edit">
+            <button type="button" data-act="find">查找替换…</button>
+            <button type="button" data-act="check">体检剧本…</button>
+            <hr>
+            <button type="button" data-act="issue">问题面板</button>
+          </div>
+        </div>
+        <div class="u-menu">
+          <button class="u-menu-btn" data-menu="object" type="button">游戏对象</button>
+          <div class="u-drop" data-drop="object">
+            <button type="button" data-act="goto-start">跳到 Start 标签</button>
+            <button type="button" data-act="prev-label">上一个标签</button>
+            <button type="button" data-act="next-label">下一个标签</button>
+            <hr>
+            <button type="button" data-act="refresh-tree">刷新标签树</button>
+          </div>
+        </div>
+        <div class="u-menu">
+          <button class="u-menu-btn" data-menu="window" type="button">窗口</button>
+          <div class="u-drop" data-drop="window">
+            <button type="button" data-act="toggle-hierarchy">Hierarchy 面板</button>
+            <button type="button" data-act="toggle-scene">Scene 视图</button>
+            <button type="button" data-act="toggle-code">Code 视图</button>
+            <button type="button" data-act="toggle-inspector">Inspector 面板</button>
+            <button type="button" data-act="toggle-timeline">Timeline 面板</button>
+            <hr>
+            <button type="button" data-act="reset-layout">重置布局</button>
+          </div>
+        </div>
+        <div class="u-menu">
+          <button class="u-menu-btn" data-menu="help" type="button">帮助</button>
+          <div class="u-drop" data-drop="help">
+            <button type="button" data-act="shortcuts">快捷键一览</button>
+            <button type="button" data-act="about">关于 STMG 制作器</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="tb-spacer"></div>
+
+      <div class="project-chip" id="project-chip" title="点击重命名">
+        <span class="dot" id="dirty-dot"></span>
+        <span id="project-name">未命名项目</span>
+        <span class="chip-sub" id="project-saved">已保存</span>
+      </div>
+
+      <div class="engine-badge" id="engine-badge" title="引擎状态">
+        <span class="pulse"></span><span id="engine-text">引擎未启动</span>
+      </div>
     </div>
 
-    <div class="tb-group">
-      <button class="btn" id="btn-new" title="新建项目（Ctrl+N）">
-        <svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>新建
-      </button>
-      <button class="btn" id="btn-import" title="导入 .zip 或整个文件夹">
-        <svg viewBox="0 0 16 16"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5"/><path d="M2 11v3h12v-3"/></svg>导入
-      </button>
-      <button class="btn" id="btn-export" title="导出可独立运行的网页版">
-        <svg viewBox="0 0 16 16"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5"/><path d="M2 12v2h12v-2"/></svg>导出
-      </button>
-    </div>
+    <!-- Unity 式工具栏 -->
+    <div class="u-toolbar">
+      <div class="tb-group">
+        <button class="btn" id="btn-new" title="新建项目（Ctrl+N）">
+          <svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>新建
+        </button>
+        <button class="btn" id="btn-import" title="导入 .zip 或整个文件夹">
+          <svg viewBox="0 0 16 16"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5"/><path d="M2 11v3h12v-3"/></svg>导入
+        </button>
+        <button class="btn" id="btn-export" title="导出可独立运行的网页版">
+          <svg viewBox="0 0 16 16"><path d="M8 2v9M4.5 7.5 8 11l3.5-3.5"/><path d="M2 12v2h12v-2"/></svg>导出
+        </button>
+        <button class="btn ghost" id="btn-check" title="体检剧本（Ctrl+B）">
+          <svg viewBox="0 0 16 16"><path d="M3 8.5 6 11.5 13 4.5"/></svg>体检
+        </button>
+      </div>
 
-    <div class="tb-sep"></div>
+      <div class="tb-sep"></div>
 
-    <div class="project-chip" id="project-chip" title="点击重命名">
-      <span class="dot" id="dirty-dot"></span>
-      <span id="project-name">未命名项目</span>
-      <span class="chip-sub" id="project-saved">已保存</span>
-    </div>
+      <div class="tb-group">
+        <button class="btn ghost" id="btn-find" title="查找替换（Ctrl+F）">查找</button>
+        <button class="btn ghost" id="btn-preview-full" title="预览全屏">
+          <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
+        </button>
+      </div>
 
-    <div class="tb-spacer"></div>
+      <div class="tb-spacer"></div>
 
-    <div class="tb-group">
-      <button class="btn ghost" id="btn-check" title="体检剧本（Ctrl+B）">
-        <svg viewBox="0 0 16 16"><path d="M3 8.5 6 11.5 13 4.5"/></svg>体检
-      </button>
-      <button class="btn primary" id="btn-run" title="运行预览（F5）">
-        <svg viewBox="0 0 16 16" class="fill"><path d="M4.5 2.8v10.4L13 8z"/></svg>运行
-      </button>
-      <button class="btn" id="btn-stop" title="停止（Shift+F5）" disabled>
-        <svg viewBox="0 0 16 16" class="fill"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>停止
-      </button>
-      <button class="btn icon" id="btn-preview-full" title="预览全屏">
-        <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
-      </button>
-    </div>
+      <label class="u-platform" title="导出目标平台">
+        <span>平台</span>
+        <select id="platform-select" class="mini-select">
+          <option value="desktop">桌面版</option>
+          <option value="web">网页版</option>
+          <option value="single">单个 HTML</option>
+          <option value="project">项目源包</option>
+        </select>
+      </label>
 
-    <div class="engine-badge" id="engine-badge" title="引擎状态">
-      <span class="pulse"></span><span id="engine-text">引擎未启动</span>
+      <!-- 播放控件：▶ / ‖ / ■ -->
+      <div class="u-play" id="u-play">
+        <button class="btn icon play" id="btn-run" title="运行预览（F5）">
+          <svg viewBox="0 0 16 16" class="fill"><path d="M4.5 2.8v10.4L13 8z"/></svg>
+        </button>
+        <button class="btn icon play" id="btn-pause" title="暂停预览（只遮挡画面，不停引擎）">
+          <svg viewBox="0 0 16 16" class="fill"><rect x="4" y="3" width="3" height="10" rx="0.8"/><rect x="9" y="3" width="3" height="10" rx="0.8"/></svg>
+        </button>
+        <button class="btn icon play" id="btn-stop" title="停止（Shift+F5）" disabled>
+          <svg viewBox="0 0 16 16" class="fill"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- ============================ 主体 ============================ -->
   <main id="main">
 
-    <!-- ---------- 侧栏：文件树 ---------- -->
-    <aside id="sidebar">
-      <div class="side-head">
-        <span>项目文件</span>
+    <!-- ---------- 左侧：Hierarchy ---------- -->
+    <aside id="hierarchy-panel">
+      <div class="u-panel-head">
+        <span class="u-panel-title">Hierarchy</span>
+        <span class="u-panel-sub">剧本标签</span>
+      </div>
+      <div id="hier-labels" class="u-scroll"></div>
+
+      <div class="u-panel-head sub">
+        <span class="u-panel-title">资源</span>
         <div class="side-actions">
           <button class="mini" id="btn-new-file" title="新建文件">＋</button>
           <button class="mini" id="btn-upload" title="上传素材">↑</button>
@@ -75,40 +159,125 @@
         </div>
       </div>
       <div id="tree" class="tree"></div>
+
       <div class="side-foot">
         <div class="drop-hint" id="drop-hint">把 .zip 或图片 / 音频拖进来</div>
         <div class="storage-line"><span id="asset-count">0 个素材</span> · <span id="asset-size">0 B</span></div>
       </div>
     </aside>
 
-    <div class="vsplit" id="vsplit-a" data-target="sidebar"></div>
+    <div class="vsplit" id="vsplit-a" data-target="hierarchy"></div>
 
-    <!-- ---------- 中间：编辑器 ---------- -->
-    <section id="editor-pane">
-      <div class="tabbar">
-        <div id="tabs" class="tabs"></div>
-        <div class="tabbar-right">
-          <button class="mini" id="btn-find" title="查找替换（Ctrl+F）">查找</button>
-          <button class="mini" id="btn-issues-toggle" title="折叠问题面板">问题 <b id="issue-badge">0</b></button>
+    <!-- ---------- 中间：Scene 视图（上） + Code 视图（下） ---------- -->
+    <div id="center">
+      <section id="scene-panel">
+        <div class="u-panel-head">
+          <span class="u-tab active">Scene</span>
+          <span class="u-tab">Game</span>
+          <span class="u-spacer"></span>
+          <span class="pv-meta" id="preview-meta">未运行</span>
+          <select id="preview-size" class="mini-select" title="预览尺寸">
+            <option value="fit">适应窗口</option>
+            <option value="1">100%</option>
+            <option value="0.75">75%</option>
+            <option value="0.5">50%</option>
+          </select>
+          <button class="mini" id="btn-preview-close" title="收起场景">×</button>
         </div>
-      </div>
 
-      <div id="editor-wrap">
-        <div id="editor" class="editor">
-          <div class="gutter" id="gutter"></div>
-          <div class="code-view">
-            <pre class="highlight" id="highlight" aria-hidden="true"></pre>
-            <textarea id="code" spellcheck="false" autocapitalize="off"
-                      autocomplete="off" wrap="off"></textarea>
+        <div id="preview-pane" class="preview-stage">
+          <div class="preview-body" id="preview-body">
+            <div class="preview-frame-wrap" id="preview-frame-wrap">
+              <iframe id="preview" title="游戏预览" allow="autoplay; fullscreen"></iframe>
+            </div>
+            <div class="preview-empty" id="preview-empty">
+              <div class="pe-icon">
+                <svg viewBox="0 0 48 48"><path d="M16 12v24l18-12z"/></svg>
+              </div>
+              <h3>点「运行」开始预览</h3>
+              <p>剧本会被真正解析一遍，跑的是同一套 WebAssembly 引擎。</p>
+            </div>
+            <!-- 暂停遮罩：Unity 风格 Pause 只遮挡预览，不碰引擎 -->
+            <div class="preview-paused" id="preview-paused"><span>已暂停</span></div>
+          </div>
+          <div class="preview-foot">
+            <span id="preview-status">等待运行</span>
+            <span class="spacer"></span>
+            <span id="preview-events">0 条事件</span>
           </div>
         </div>
-        <div class="empty-state" id="editor-empty">
-          <div class="es-art">S</div>
-          <h3>还没有打开的文件</h3>
-          <p>左边选一个文件，或者点「新建」起一个项目。</p>
+
+        <!-- Unity 风格角标（Gizmo） -->
+        <div class="u-gizmo" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="21" class="gz-ring"/>
+            <path d="M32 32 L32 12" class="gz-y"/>
+            <path d="M32 32 L48 42" class="gz-x"/>
+            <path d="M32 32 L16 42" class="gz-z"/>
+            <circle cx="32" cy="32" r="2.6" class="gz-ball"/>
+          </svg>
         </div>
+      </section>
+
+      <div class="hsplit" id="hsplit-center"></div>
+
+      <section id="code-panel">
+        <div class="u-panel-head">
+          <span class="u-tab active">Code</span>
+          <span class="u-panel-sub" id="file-lang">纯文本</span>
+        </div>
+
+        <div id="editor-pane">
+          <div class="tabbar">
+            <div id="tabs" class="tabs"></div>
+            <div class="tabbar-right">
+              <button class="mini" id="btn-find-code" title="查找替换（Ctrl+F）">查找</button>
+            </div>
+          </div>
+
+          <div id="editor-wrap">
+            <div id="editor" class="editor">
+              <div class="gutter" id="gutter"></div>
+              <div class="code-view">
+                <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+                <textarea id="code" spellcheck="false" autocapitalize="off"
+                          autocomplete="off" wrap="off"></textarea>
+              </div>
+            </div>
+            <div class="empty-state" id="editor-empty">
+              <div class="es-art">S</div>
+              <h3>还没有打开的文件</h3>
+              <p>左边选一个文件，或者点「新建」起一个项目。</p>
+            </div>
+          </div>
+
+          <div class="editor-foot">
+            <span id="pos-info">行 1，列 1</span>
+            <span class="sep">·</span>
+            <span id="indent-info">空格 4</span>
+            <span class="spacer"></span>
+            <span id="save-info">自动保存开</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="vsplit" id="vsplit-b"></div>
+
+    <!-- ---------- 右侧：Inspector ---------- -->
+    <aside id="inspector-panel">
+      <div class="u-panel-head">
+        <span class="u-panel-title">Inspector</span>
+        <span class="u-spacer"></span>
+        <button class="mini" id="btn-issues-toggle" title="折叠问题面板">问题 <b id="issue-badge">0</b></button>
+        <button class="mini" id="btn-inspector-close" title="收起 Inspector">×</button>
       </div>
 
+      <div id="inspector-body" class="u-scroll">
+        <div class="insp-empty">在 Hierarchy 里选一个剧本标签，这里会显示它的属性。</div>
+      </div>
+
+      <!-- 现有问题面板搬到底部 -->
       <div id="issues" class="issues">
         <div class="issues-head">
           <span id="issues-title">问题</span>
@@ -117,61 +286,40 @@
         </div>
         <div class="issues-body" id="issues-body"></div>
       </div>
-
-      <div class="editor-foot">
-        <span id="pos-info">行 1，列 1</span>
-        <span class="sep">·</span>
-        <span id="file-lang">纯文本</span>
-        <span class="sep">·</span>
-        <span id="indent-info">空格 4</span>
-        <span class="spacer"></span>
-        <span id="save-info">自动保存开</span>
-      </div>
-    </section>
-
-    <div class="vsplit" id="vsplit-b"></div>
-
-    <!-- ---------- 右侧：预览 ---------- -->
-    <section id="preview-pane" class="collapsed">
-      <div class="preview-head">
-        <span class="pv-title">预览</span>
-        <span class="pv-meta" id="preview-meta">未运行</span>
-        <span class="spacer"></span>
-        <select id="preview-size" class="mini-select" title="预览尺寸">
-          <option value="fit">适应窗口</option>
-          <option value="1">100%</option>
-          <option value="0.75">75%</option>
-          <option value="0.5">50%</option>
-        </select>
-        <button class="mini" id="btn-preview-close" title="收起预览">×</button>
-      </div>
-      <div class="preview-body" id="preview-body">
-        <div class="preview-frame-wrap" id="preview-frame-wrap">
-          <iframe id="preview" title="游戏预览" allow="autoplay; fullscreen"></iframe>
-        </div>
-        <div class="preview-empty" id="preview-empty">
-          <div class="pe-icon">
-            <svg viewBox="0 0 48 48"><path d="M16 12v24l18-12z"/></svg>
-          </div>
-          <h3>点「运行」开始预览</h3>
-          <p>剧本会被真正解析一遍，跑的是同一套 WebAssembly 引擎。</p>
-        </div>
-      </div>
-      <div class="preview-foot">
-        <span id="preview-status">等待运行</span>
-        <span class="spacer"></span>
-        <span id="preview-events">0 条事件</span>
-      </div>
-    </section>
+    </aside>
 
   </main>
+
+  <!-- ============================ Timeline ============================ -->
+  <section id="timeline-panel">
+    <div class="u-panel-head">
+      <span class="u-panel-title">Timeline</span>
+      <span class="u-panel-sub" id="timeline-info">只读 · 5 条轨</span>
+      <span class="u-spacer"></span>
+      <button class="mini" id="btn-timeline-close" title="收起 Timeline">×</button>
+    </div>
+    <div id="timeline-body">
+      <div id="tl-names"></div>
+      <div id="tl-scroll">
+        <div id="tl-content">
+          <div id="tl-ruler"></div>
+          <div id="tl-tracks"></div>
+          <div id="tl-playhead" title="拖动可以定位到剧本行"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============================ 状态栏 ============================ -->
   <footer id="statusbar">
     <span class="sb-item" id="sb-engine">引擎：未启动</span>
     <span class="sb-item" id="sb-script">剧本：—</span>
     <span class="sb-item" id="sb-assets">素材：—</span>
+    <span class="sb-item" id="sb-pos">行 1，列 1</span>
+    <span class="sb-item" id="sb-zoom">缩放 100%</span>
     <span class="spacer"></span>
+    <span class="sb-item" id="sb-issues">问题 0</span>
+    <span class="sb-item" id="sb-slot">存档位：—</span>
     <span class="sb-item ok" id="sb-check">未检查</span>
     <span class="sb-item muted">STMG Maker 1.0</span>
   </footer>
@@ -206,6 +354,10 @@
 <script src="js/engine.js"></script>
 <script src="js/player.js"></script>
 <script src="js/exporter.js"></script>
+<script src="js/unity_layout.js"></script>
+<script src="js/hierarchy.js"></script>
+<script src="js/inspector.js"></script>
+<script src="js/timeline.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

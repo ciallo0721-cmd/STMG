@@ -1,0 +1,26 @@
+{
+  "displayName": "导入测试地图",
+  "events": [
+    {
+      "id": 1,
+      "name": "测试事件",
+      "pages": [
+        {
+          "list": [
+            {"code": 101, "indent": 0, "parameters": ["艾琳", 0, 0, 0, "你好，冒险者。"]},
+            {"code": 401, "indent": 0, "parameters": ["这是第二行正文。"]},
+            {"code": 121, "indent": 0, "parameters": [0, 1, 1]},
+            {"code": 122, "indent": 0, "parameters": [1, 1, 1, 0, 5]},
+            {"code": 102, "indent": 0, "parameters": [["接受", "拒绝"], 0, 0, 0, 0]},
+            {"code": 402, "indent": 1, "parameters": ["接受", 0, 0]},
+            {"code": 101, "indent": 2, "parameters": ["", 0, 0, 0, "你选择了接受。"]},
+            {"code": 402, "indent": 1, "parameters": ["拒绝", 0, 0]},
+            {"code": 401, "indent": 2, "parameters": ["你选择了拒绝。"]},
+            {"code": 404, "indent": 1, "parameters": []},
+            {"code": 0, "indent": 0, "parameters": []}
+          ]
+        }
+      ]
+    }
+  ]
+}

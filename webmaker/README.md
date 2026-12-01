@@ -20,12 +20,44 @@ python -m http.server 8000
 
 ## 界面
 
+界面是 **Unity 2021+ 编辑器风格**的五区布局：
+
 ```
-┌ 顶栏：新建 / 导入 / 导出 / 体检 / 运行 ─────────────────────┐
-│ 文件树  │  编辑器（语法高亮 + 行号 + 错误红点）  │  实时预览  │
-│         │  问题面板（点一行跳过去）            │            │
-└ 状态栏：引擎状态 · 剧本行数 · 素材大小 · 体检结果 ───────────┘
+┌──────────────────────────────────────────────────────────┐
+│ 顶栏：文件 / 编辑 / 游戏对象 / 窗口 / 帮助                │
+│      + 项目名 + ▶ ‖ ■ 播放控件 + 平台切换                  │
+├───────────┬──────────────────────────┬───────────────────┤
+│ Hierarchy │  Scene 视图（舞台预览）  │  Inspector        │
+│  剧本标签 │  ────────────────────    │  选中标签的属性   │
+│  树       │  Code 视图（脚本编辑器）  │  ─────────────    │
+│  / 资源树 │                          │  问题面板         │
+├───────────┴──────────────────────────┴───────────────────┤
+│ Timeline：相机 / 背景 / 立绘 / 音频 / 文本 5 条轨 + 播放头  │
+├──────────────────────────────────────────────────────────┤
+│ 状态栏：行列号 / 缩放 / 引擎状态 / 问题数 / 存档位         │
+└──────────────────────────────────────────────────────────┘
 ```
+
+### 五个面板各管什么
+
+| 面板 | DOM id | 说明 |
+|---|---|---|
+| 顶栏 | `#topbar` | 菜单栏（文件 / 编辑 / 游戏对象 / 窗口 / 帮助）+ 工具栏 + 播放控件 + 平台切换 |
+| Hierarchy | `#hierarchy-panel` | 上半 `#hier-labels` 是剧本标签树，下半 `#tree` 是资源树（脚本 / 图片 / 音频 / 其它 分组） |
+| Scene | `#scene-panel` | 舞台预览（iframe），右下角有 Unity 风格 Gizmo 角标 |
+| Code | `#code-panel` | 脚本编辑器 + 标签页 + 查找替换 |
+| Inspector | `#inspector-panel` | 上半 `#inspector-body` 显示选中标签的属性，下半 `#issues` 是问题面板 |
+| Timeline | `#timeline-panel` | `#tl-names` 轨名 + `#tl-tracks` 片段 + `#tl-playhead` 播放头 |
+
+### 常用操作
+
+- **点 Hierarchy 里的标签** → 编辑器跳到那一行，左边树同步高亮，Inspector 显示它的属性。
+- **在 Inspector 改名字** → 直接改剧本里那一行 `xxx:` 的文字（重名 / 保留字会被拒绝并提示）。
+- **章节标签多一个「显示名」** → 写进项目元数据 `project.json` 的 `chapters` 字段，导出时会一起带走。
+- **点 Timeline 上的片段** → 跳到剧本对应行；**拖播放头** → 定位到那一行。
+- **拖面板之间的竖条 / 横条** → 调 Hierarchy 宽度、Inspector 宽度、Scene 与 Code 的高度比例。
+- **窗口菜单** → 单独显隐某个面板，或者「重置布局」恢复默认。
+- **‖ 暂停** → 只是把预览画面遮住，**引擎照跑**，再点一下恢复。
 
 ### 快捷键
 
@@ -102,18 +134,27 @@ exe_main.py       exe 的入口
 ## 目录
 
 ```
-index.html               制作器外壳
-css/app.css              界面样式
+index.html               制作器外壳（Unity 风格五区骨架）
+css/app.css              界面样式（旧版，unity.css 只做覆盖，不改这里的规则）
+css/unity.css            Unity 风格主题（深色配色 + 五区布局 + 响应式）
 js/editor.js             编辑器（高亮 / 行号 / 缩进 / 查找）
 js/storage.js            IndexedDB 项目存储 + 手写 zip 读写
 js/engine.js             Pyodide 桥（体检 / 运行驱动）
 js/player.js             播放器（预览和导出共用同一份）
 js/exporter.js           导出器
+js/unity_layout.js       Unity 层：事件总线 + 菜单栏 + 分隔条 + 播放控件 + 面板显隐
+js/hierarchy.js          Hierarchy 面板：剧本标签树 + 分组资源树
+js/inspector.js          Inspector 面板：标签属性 + 回写剧本 / project.json
+js/timeline.js           Timeline 面板：5 条轨 + 片段 + 可拖播放头
 js/app.js                主控
 js/engine-src.js         ← 构建生成：整个 stmg 引擎的 Python 源码
 js/pyodide-manifest.js   ← 构建生成：pyodide 文件清单
 pyodide/                 WebAssembly 引擎（一个 .wasm + 几个 .js + stdlib.zip）
 ```
+
+`js/unity_layout.js` / `hierarchy.js` / `inspector.js` / `timeline.js` 之间
+只通过 `window.STMGUnity` 的事件总线和 `window.STMG_APP` 打交道，
+互相不直接调用，也不依赖 `app.js` 的内部函数。
 
 `js/engine-src.js` 和 `js/pyodide-manifest.js` 是 `tools/build_maker.py` 生成的，
 不要手改。改了源码之后的正确流程：
@@ -139,3 +180,9 @@ python tools/build_maker.py
   正则抠出来用于预览；其它界面逻辑不会执行。
 - **exe 需要本机装 Python** 才能打包，浏览器里做不了。
 - **单个 HTML 模式**素材是 base64，体积会涨 1/3，超过 24MB 会提示改用桌面版。
+- **Timeline 第一版只读**：只能点片段 / 拖播放头定位，不能新增、删除或拖动片段。
+- **Hierarchy 的标签树是前端正则解析**的，和 `stmg/parser.py` 的规则对齐，
+  但不是同一份代码；剧本写法特别野时可能和引擎判断不一致（引擎那边永远为准）。
+- **改名只改标签那一行**：引用这个标签的地方（`S.jump("X")`、`Call "X"`）不会自动跟着改。
+- **窗口宽度 < 800px** 时 Hierarchy 和 Timeline 都会收起，只剩 Scene + Code，
+  这是桌面 IDE 的定位，没做移动端适配。
